@@ -19,6 +19,21 @@ const RULE_NOTES = {
   "http/sensitive-file-v1": "The path asks for a file that usually holds secrets, such as .env, .git/, wp-config.php, .aws/ credentials, SSH keys, Terraform state, or a database dump. It targets a misconfigured server, not a bug in one product, so there is no CVE.",
   cve: "The request matches the exploit for this known vulnerability. Click the ID to open its record on cve.org.",
 };
+// Short name for each CVE the classifier has a rule for, shown after its year.
+const CVE_NAMES = {
+  "CVE-2017-9841": "PHPUnit remote code execution",
+  "CVE-2018-10561": "Dasan GPON router authentication bypass",
+  "CVE-2018-13379": "Fortinet FortiOS SSL VPN file read",
+  "CVE-2018-20062": "ThinkPHP remote code execution",
+  "CVE-2020-3452": "Cisco ASA/FTD file read",
+  "CVE-2021-36260": "Hikvision camera command injection",
+  "CVE-2022-40684": "Fortinet FortiOS admin authentication bypass",
+  "CVE-2023-1389": "TP-Link Archer AX21 router command injection",
+  "CVE-2024-3721": "TBK DVR command injection",
+  "CVE-2024-4577": "PHP-CGI remote code execution",
+  "CVE-2025-30208": "Vite dev server file read",
+  "CVE-2025-31324": "SAP NetWeaver file upload",
+};
 
 const state = { insights: null, world: null, range: "7d", resizeTimer: 0, width: 0 };
 
@@ -240,6 +255,8 @@ function renderRanked(id, rows, emptyText = "No accepted values") {
     if (row.href) {
       const link = el("a", "", row.label);
       link.href = row.href;
+      link.target = "_blank";
+      link.rel = "noopener";
       label.appendChild(link);
     } else {
       label.appendChild(row.tooltip ? el("span", "has-tip", row.label) : document.createTextNode(row.label));
@@ -311,7 +328,8 @@ function renderLists(view) {
     const cve = CVE_RULE.exec(item.value);
     if (!cve) return { label: item.value, count: item.count, meta, tooltip: ruleTooltip(item.value, item.value) };
     const id = `CVE-${cve[1]}-${cve[2]}`;
-    return { label: id, href: `https://www.cve.org/CVERecord?id=${id}`, count: item.count, meta: `${item.value} · ${meta}`, tooltip: ruleTooltip(item.value, id) };
+    const name = CVE_NAMES[id] ? `${cve[1]} ${CVE_NAMES[id]}` : item.value;
+    return { label: id, href: `https://www.cve.org/CVERecord?id=${id}`, count: item.count, meta: `${name} · ${meta}`, tooltip: ruleTooltip(item.value, id) };
   }));
 
   renderRanked("sensors", (view.sources || []).map((item) => ({
